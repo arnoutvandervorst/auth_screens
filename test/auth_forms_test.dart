@@ -80,6 +80,38 @@ void main() {
     expect(find.text('Forgot password?'), findsOneWidget);
   });
 
+  testWidgets('a password from an earlier form is gone when a form opens; the e-mail stays', (tester) async {
+    final flows = _Flows();
+    final state = credentials();
+    addTearDown(state.dispose);
+    state.setUserName('a@b.c');
+    state.setPassword('typed-by-someone-else');
+    await pump(tester, EmailAuthBody(signUp: false, credentials: state, flows: flows));
+    await tester.pump();
+    await tester.tap(find.byKey(EmailAuthBody.submitKey));
+    await tester.pump();
+    expect(flows.calls, isEmpty);
+    expect(state.password.value, isEmpty);
+    expect(fields.first.initialValue, 'a@b.c');
+  });
+
+  testWidgets('the password is dropped after a sign-in, and kept after a failed one', (tester) async {
+    final flows = _Flows()..answer = AuthError.wrongPassword;
+    final state = credentials();
+    addTearDown(state.dispose);
+    await pump(tester, EmailAuthBody(signUp: false, credentials: state, flows: flows));
+    fields.first.onChanged('a@b.c');
+    fields.last.onChanged('secret');
+    await tester.pump();
+    await tester.tap(find.byKey(EmailAuthBody.submitKey));
+    await tester.pump();
+    expect(state.password.value, 'secret');
+    flows.answer = null;
+    await tester.tap(find.byKey(EmailAuthBody.submitKey));
+    await tester.pump();
+    expect(state.password.value, isEmpty);
+  });
+
   testWidgets('sign-up: the new password kind, an error stays inline, providers run through the same gate', (tester) async {
     final flows = _Flows()..answer = AuthError.emailAlreadyInUse;
     final state = credentials();

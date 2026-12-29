@@ -59,7 +59,15 @@ class EmailAuthBody extends HookWidget {
           ? flows.createUserWithEmailAndPassword(email: email, password: password)
           : flows.signInWithEmailAndPassword(email: email, password: password),
     );
-    if (ok) TextInput.finishAutofillContext(shouldSave: AuthForms.savePassword);
+    if (!ok) return;
+    TextInput.finishAutofillContext(shouldSave: AuthForms.savePassword);
+    _dropPassword();
+  }
+
+  //* The state outlives the form (the apps keep one for all forms), so a
+  //* password left in it would sign in the next person at this device.
+  void _dropPassword() {
+    if (!credentials.password.disposed) credentials.password.value = '';
   }
 
   @override
@@ -68,6 +76,13 @@ class EmailAuthBody extends HookWidget {
     //* What the keyboard's Go found missing; gone at the next keystroke.
     final missing = useMemoized(() => signal<String?>(null));
     useEffect(() => missing.dispose, [missing]);
+    //* After the frame: a form under this one may be listening.
+    //* shortcut: that form keeps its dots but must be typed again; key its
+    //* field on the state if people run into it.
+    useEffect(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _dropPassword());
+      return null;
+    }, [credentials]);
 
     //* The page is built once: only the error line with the main button and
     //* the provider buttons follow the state, each in its own builder.

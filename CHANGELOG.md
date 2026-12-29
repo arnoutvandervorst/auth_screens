@@ -2,6 +2,10 @@
 
 All notable changes to this package. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses [semantic versioning](https://semver.org/) (pre-1.0: a minor bump may break the API). Each version is a git tag (`vX.Y.Z`) with a GitHub release.
 
+## [Unreleased]
+### Fixed
+- `EmailAuthBody` drops the password when it opens and after a sign-in: a password from an earlier form stayed in the shared state behind an empty field, and the button signed in with it.
+
 ## [0.7.0] - 2026-11-27
 ### Changed
 - Depends on auth_engine 0.4.0 (a failed step after sign-in never deletes a returning account; phone verification ends on every path). An app must be on auth_engine 0.4.0 to use this version without a git-ref conflict.
