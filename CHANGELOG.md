@@ -2,7 +2,9 @@
 
 All notable changes to this package. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses [semantic versioning](https://semver.org/) (pre-1.0: a minor bump may break the API). Each version is a git tag (`vX.Y.Z`) with a GitHub release.
 
-## [Unreleased]
+## [0.7.1] - 2026-12-30
+### Changed
+- Depends on auth_engine 0.4.1. An app must be on auth_engine 0.4.1 to use this version without a git-ref conflict.
 ### Fixed
 - `EmailAuthBody` drops the password when it opens and after a sign-in: a password from an earlier form stayed in the shared state behind an empty field, and the button signed in with it.
 
@@ -65,6 +67,7 @@ All notable changes to this package. The format follows [Keep a Changelog](https
 - `AuthScreensStrings` and `AuthScreens.configure`: the app's words and look.
 - The states: `BootingStatus`, `SigningInStatus`, `AuthFailedStatus`, `ExpiredStatus`, `MaintenanceStatus`, `OutdatedStatus`, `EmailNotVerifiedStatus`.
 
+[0.7.1]: https://github.com/arnoutvandervorst/auth_screens/releases/tag/v0.7.1
 [0.6.0]: https://github.com/arnoutvandervorst/auth_screens/releases/tag/v0.6.0
 [0.5.2]: https://github.com/arnoutvandervorst/auth_screens/releases/tag/v0.5.2
 [0.5.1]: https://github.com/arnoutvandervorst/auth_screens/releases/tag/v0.5.1
